@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lumina AI</title>
+<style>
+:root{
+  --txt:#1B1A18;
+  --sub:#66625B;
+  --glass:rgba(255,255,255,.46);
+  --bdr:rgba(255,255,255,.75);
+  --sh:0 8px 32px rgba(45,40,32,.08);
+  --in:inset 0 1.5px 1px rgba(255,255,255,.92),inset 0 -1px 2px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh;background:#EFECE6;color:var(--txt);overflow:hidden;display:flex;flex-direction:column;position:relative}
+body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none}
+body::before{width:340px;height:340px;top:-80px;left:-60px;background:radial-gradient(circle,rgba(255,228,196,.75),rgba(218,228,245,.45))}
+body::after{width:320px;height:320px;bottom:40px;right:-70px;background:radial-gradient(circle,rgba(210,224,240,.7),rgba(242,226,205,.5))}
+header,#cc,.iw{position:relative;z-index:5}
+header{
+  background:var(--glass);
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid var(--bdr);
+  box-shadow:0 4px 20px rgba(0,0,0,.03),var(--in);
+  padding:12px 16px;
+  padding-top:max(12px,env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:20
+}
+.hl{display:flex;align-items:center;gap:12px}
+.ib{
+  width:40px;height:40px;border-radius:14px;
+  border:1px solid var(--bdr);
+  background:rgba(255,255,255,.52);
+  backdrop-filter:blur(16px);
+  box-shadow:0 4px 12px rgba(0,0,0,.04),var(--in);
+  color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;
+  transition:transform .16s ease,background .2s
+}
+.ib:active{transform:scale(.91);background:rgba(255,255,255,.8)}
+.brand{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;padding:4px 6px}
+.dot{
+  width:12px;height:12px;border-radius:50%;
+  background:linear-gradient(135deg,#2D2C2A,#8C857B);
+  box-shadow:0 0 10px rgba(45,44,42,.25),inset 0 1px 2px rgba(255,255,255,.6)
+}
+.brand h1{font-size:17px;font-weight:600;letter-spacing:-.3px}
+#ov{display:none;position:fixed;inset:0;background:rgba(25,23,20,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:40}
+#ov.on{display:block}
+#sb{
+  position:fixed;top:0;left:-295px;width:282px;height:100dvh;
+  background:rgba(250,248,244,.74);
+  backdrop-filter:blur(32px) saturate(190%);
+  -webkit-backdrop-filter:blur(32px) saturate(190%);
+  border-right:1px solid rgba(255,255,255,.85);
+  box-shadow:12px 0 40px rgba(35,30,22,.1),var(--in);
+  z-index:50;display:flex;flex-direction:column;
+  padding:16px 14px;padding-top:max(16px,env(safe-area-inset-top));
+  transition:left .28s cubic-bezier(.22,1,.36,1)
+}
+#sb.on{left:0}
+.nc{
+  width:100%;padding:12px 15px;border-radius:16px;
+  border:1px solid var(--bdr);background:rgba(255,255,255,.65);
+  box-shadow:0 4px 14px rgba(0,0,0,.04),var(--in);
+  font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:16px
+}
+.st{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);padding:0 6px 8px}
+#cl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.ci{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;font-size:14px;cursor:pointer;transition:background .15s}
+.ci.act{background:rgba(255,255,255,.65);border:1px solid var(--bdr);box-shadow:0 2px 10px rgba(0,0,0,.03);font-weight:500}
+.ct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;padding-right:8px}
+.db{background:none;border:none;color:#8E8980;font-size:18px;cursor:pointer;padding:2px 6px}
+#cc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 14px;display:flex;flex-direction:column;gap:14px}
+.mw{display:flex;flex-direction:column;max-width:88%;animation:fi .22s ease-out}
+.mw.u{align-self:flex-end;align-items:flex-end}
+.mw.a{align-self:flex-start;align-items:flex-start}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg{
+  padding:13px 16px;border-radius:22px;font-size:15px;line-height:1.55;word-wrap:break-word;
+  backdrop-filter:blur(22px) saturate(170%);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:var(--sh),var(--in);width:100%
+}
+.u .msg{background:rgba(232,226,216,.58);border:1px solid rgba(255,255,255,.82);border-bottom-right-radius:6px;white-space:pre-wrap}
+.a .msg{background:rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.88);border-bottom-left-radius:6px}
+.cp{background:none;border:none;font-size:11.5px;color:var(--sub);cursor:pointer;margin-top:5px;padding:2px 8px}
+.cur::after{content:'▋';margin-left:2px;font-size:13px;color:var(--sub);animation:bl .8s infinite}
+@keyframes bl{50%{opacity:0}}
+.iw{padding:8px 14px;padding-bottom:calc(58px + env(safe-area-inset-bottom));flex-shrink:0}
+.ibx{
+  display:flex;align-items:flex-end;gap:10px;
+  background:rgba(255,255,255,.58);
+  backdrop-filter:blur(28px) saturate(190%);
+  -webkit-backdrop-filter:blur(28px) saturate(190%);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:28px;
+  padding:7px 7px 7px 18px;
+  box-shadow:0 12px 35px rgba(40,35,28,.09),var(--in)
+}
+textarea{flex:1;border:none;background:transparent;resize:none;font-size:16px;line-height:1.4;max-height:120px;padding:8px 0;color:var(--txt);outline:none}
+textarea::placeholder{color:#8A857C}
+#snd{
+  width:42px;height:42px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.32);
+  background:linear-gradient(145deg,#3E3C39 0%,#1B1A18 100%);
+  color:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;position:relative;overflow:hidden;
+  box-shadow:
+    0 6px 18px rgba(27,26,24,.32),
+    0 2px 6px rgba(27,26,24,.18),
+    inset 0 2px 3px rgba(255,255,255,.42),
+    inset 0 -2px 4px rgba(0,0,0,.45);
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s
+}
+#snd::before{
+  content:'';position:absolute;top:2px;left:18%;width:64%;height:40%;
+  border-radius:50%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.45),rgba(255,255,255,0));
+  pointer-events:none
+}
+#snd:active{
+  transform:scale(.88);
+  box-shadow:0 2px 8px rgba(27,26,24,.28),inset 0 1px 2px rgba(255,255,255,.3)
+}
+#snd.stp{
+  background:linear-gradient(145deg,#6B665F 0%,#3E3B37 100%);
+  box-shadow:0 4px 14px rgba(62,59,55,.28),inset 0 1.5px 2px rgba(255,255,255,.4)
+}
+#am{display:none;position:fixed;inset:0;background:rgba(25,23,20,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:100;align-items:center;justify-content:center;padding:20px}
+.mc{
+  width:100%;max-width:360px;
+  background:rgba(255,253,249,.78);
+  backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid rgba(255,255,255,.92);
+  border-radius:26px;padding:24px;
+  box-shadow:0 20px 50px rgba(0,0,0,.12),var(--in)
+}
+.mc h2{font-size:17px;margin-bottom:6px}
+.mc p{font-size:13px;color:var(--sub);margin-bottom:14px}
+.mc input,.mc select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);font-size:15px;margin-bottom:10px;outline:none}
+.ma{display:flex;gap:10px;margin-top:8px}
+.btn{flex:1;padding:12px;border-radius:14px;border:none;font-size:14px;font-weight:500;cursor:pointer}
+.bs{background:linear-gradient(145deg,#383633,#1C1B19);color:#FFF}
+.bc{background:rgba(255,255,255,.65);border:1px solid var(--bdr);color:var(--txt)}
+</style>
+</head>
+<body>
+<div id="ov"></div>
+<aside id="sb">
+  <button class="nc" id="snc"><span>Yangi chat</span><span>+</span></button>
+  <div class="st">Suhbatlar ro'yxati</div>
+  <div id="cl"></div>
+</aside>
+<header>
+  <div class="hl">
+    <button class="ib" id="mb">☰</button>
+    <div class="brand" id="adm"><div class="dot"></div><h1>Lumina AI</h1></div>
+  </div>
+  <button class="ib" id="hnc">✎</button>
+</header>
+<div id="cc"></div>
+<div class="iw">
+  <div class="ibx">
+    <textarea id="inp" rows="1" placeholder="Xabar yozing..."></textarea>
+    <button id="snd" aria-label="Yuborish"></button>
+  </div>
+</div>
+<div id="am"><div class="mc">
+  <h2>Admin Sozlamalari</h2><p>API kalit va modelni kiriting.</p>
+  <input type="password" id="aki" placeholder="API kalit">
+  <select id="ms"><option value="gemini-2.5-flash">gemini-2.5-flash</option><option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option><option value="gemini-2.0-flash">gemini-2.0-flash</option></select>
+  <div class="ma"><button class="btn bc" id="cm">Yopish</button><button class="btn bs" id="sa">Saqlash</button></div>
+</div></div>
+<script>
+(function(){
+var k1="AQ.Ab8RN6LszUZ10t7p4S4jNos1",k2="srPjIDVn9QBjOk2BmDS8fIZgtg",DEF=k1+k2;
+var st={g:function(k,d){try{var v=localStorage.getItem(k);return v!==null?v:d}catch(e){return d}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var key=st.g('la_k','')||DEF,mod=st.g('la_m','gemini-2.5-flash');
+var tc=0,tt=null,am=document.getElementById('am'),aki=document.getElementById('aki'),ms=document.getElementById('ms');
+document.getElementById('adm').onclick=function(){tc++;clearTimeout(tt);tt=setTimeout(function(){tc=0},1500);if(tc>=5){tc=0;aki.value=key;ms.value=mod;am.style.display='flex'}};
+document.getElementById('cm').onclick=function(){am.style.display='none'};
+document.getElementById('sa').onclick=function(){key=aki.value.trim()||DEF;mod=ms.value;st.s('la_k',key);st.s('la_m',mod);am.style.display='none'};
+
+var chats=[];try{chats=JSON.parse(st.g('la_c','[]'));if(!Array.isArray(chats))chats=[]}catch(e){chats=[]}
+var cid=null,gen=false,ac=null,gi=null;
+var cc=document.getElementById('cc'),cl=document.getElementById('cl'),sb=document.getElementById('sb'),ov=document.getElementById('ov'),inp=document.getElementById('inp'),snd=document.getElementById('snd');
+
+var IC_SEND='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+var IC_STOP='<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="4"></rect></svg>';
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function md(t){var s=esc(t);s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');return s.replace(/\n/g,'<br>')}
+function save(){st.s('la_c',JSON.stringify(chats));rList()}
+function oSb(){sb.classList.add('on');ov.classList.add('on')}
+function cSb(){sb.classList.remove('on');ov.classList.remove('on')}
+document.getElementById('mb').onclick=oSb;ov.onclick=cSb;
+function sc(f){if(f||(cc.scrollHeight-cc.scrollTop-cc.clientHeight)<120)cc.scrollTop=cc.scrollHeight}
+function setBtn(g){gen=g;snd.innerHTML=g?IC_STOP:IC_SEND;snd.classList.toggle('stp',g)}
+setBtn(false);
+
+function newChat(anim){
+  if(gen&&ac)ac.abort();
+  var cur=chats.find(function(c){return c.id===cid});
+  if(cur&&cur.m.length===0){cSb();return}
+  cid='c_'+Date.now();chats.unshift({id:cid,t:'Yangi suhbat',m:[]});
+  save();rMsg(anim);cSb();
+}
+document.getElementById('snc').onclick=function(){newChat(true)};
+document.getElementById('hnc').onclick=function(){newChat(true)};
+
+function delChat(id,e){
+  e.stopPropagation();if(gen&&cid===id&&ac)ac.abort();
+  chats=chats.filter(function(c){return c.id!==id});
+  if(cid===id){if(chats.length)cid=chats[0].id;else{newChat(true);return}}
+  save();rMsg(false);
+}
+
+function rList(){
+  cl.innerHTML='';
+  chats.forEach(function(c){
+    var d=document.createElement('div');d.className='ci'+(c.id===cid?' act':'');
+    d.onclick=function(){if(gen&&ac)ac.abort();cid=c.id;rList();rMsg(false);cSb()};
+    var sp=document.createElement('span');sp.className='ct';sp.textContent=c.t;
+    var db=document.createElement('button');db.className='db';db.innerHTML='&times;';db.onclick=function(e){delChat(c.id,e)};
+    d.appendChild(sp);d.appendChild(db);cl.appendChild(d);
+  });
+}
+
+function addCp(w,txt){
+  var b=document.createElement('button');b.className='cp';b.textContent='Nusxalash';
+  b.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){b.textContent='Nusxalandi ✓';setTimeout(function(){b.textContent='Nusxalash'},1400)})};
+  w.appendChild(b);
+}
+
+function mkEl(r,txt,cp){
+  var w=document.createElement('div');w.className='mw '+(r==='user'?'u':'a');
+  var b=document.createElement('div');b.className='msg';
+  if(r==='user')b.textContent=txt;else b.innerHTML=md(txt);
+  w.appendChild(b);if(r!=='user'&&cp&&txt)addCp(w,txt);
+  return {w:w,b:b};
+}
+
+function typeW(el,txt,isHtml){
+  clearInterval(gi);
+  return new Promise(function(res){
+    el.textContent='';el.classList.add('cur');var i=0;
+    gi=setInterval(function(){
+      if(ac&&ac.signal.aborted){clearInterval(gi);el.classList.remove('cur');res();return}
+      i+=2;
+      var sub=txt.slice(0,i);
+      if(isHtml)el.innerHTML=md(sub);else el.textContent=sub;
+      sc(false);
+      if(i>=txt.length){clearInterval(gi);el.classList.remove('cur');res()}
+    },18);
+  });
+}
+
+function rMsg(anim){
+  clearInterval(gi);cc.innerHTML='';
+  var c=chats.find(function(x){return x.id===cid});
+  if(!c||!c.m.length){
+    var e=mkEl('ai','',false);cc.appendChild(e.w);
+    if(anim)typeW(e.b,"Assalomu alaykum! Qanday yordam kerak?",false);else e.b.textContent="Assalomu alaykum! Qanday yordam kerak?";
+    return;
+  }
+  c.m.forEach(function(m){cc.appendChild(mkEl(m.r,m.t,m.r!=='user').w)});sc(true);
+}
+
+inp.oninput=function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'};
+
+async function ask(hist,mName,sig){
+  var u='https://generativelanguage.googleapis.com/v1beta/models/'+mName+':generateContent';
+  var res=await fetch(u,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({contents:hist}),
+    signal:sig
+  });
+  var data=await res.json().catch(function(){return{}});
+  if(!res.ok){
+    var msg=(data.error&&data.error.message)?data.error.message:('Kod: '+res.status);
+    throw new Error(msg);
+  }
+  var reply=(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text)||'';
+  return reply||'Javob olinmadi.';
+}
+
+async function send(){
+  if(gen){if(ac)ac.abort();return}
+  var t=inp.value.trim();if(!t)return;
+  var c=chats.find(function(x){return x.id===cid});if(!c)return;
+  if(!c.m.length){clearInterval(gi);cc.innerHTML='';c.t=t.length>26?t.slice(0,26)+'...':t}
+  c.m.push({r:'user',t:t});save();
+  cc.appendChild(mkEl('user',t,false).w);
+  inp.value='';inp.style.height='auto';sc(true);
+  var ae=mkEl('ai','',false);ae.b.classList.add('cur');cc.appendChild(ae.w);sc(true);
+  if(!key){setBtn(true);await typeW(ae.b,"Kechirasiz, xizmat vaqtincha faol emas.",false);setBtn(false);return}
+  setBtn(true);ac=new AbortController();
+  var h=c.m.map(function(x){return{role:x.r==='user'?'user':'model',parts:[{text:x.t}]}});
+  try{
+    var rep=await ask(h,mod,ac.signal);
+    await typeW(ae.b,rep,true);
+    c.m.push({r:'model',t:rep});addCp(ae.w,rep);save();
+  }catch(e){
+    if(e.name==='AbortError'){ae.b.classList.remove('cur');var pt=ae.b.innerText.trim();if(pt){c.m.push({r:'model',t:pt});addCp(ae.w,pt);save()}}
+    else{
+      try{
+        var fb=mod==='gemini-2.5-flash'?'gemini-2.5-flash-lite':'gemini-2.5-flash';
+        var r2=await ask(h,fb,ac.signal);
+        await typeW(ae.b,r2,true);
+        c.m.push({r:'model',t:r2});addCp(ae.w,r2);save();
+      }catch(e2){
+        ae.b.classList.remove('cur');
+        await typeW(ae.b,"Xatolik: "+e.message,false);
+      }
+    }
+  }finally{ac=null;setBtn(false);sc(false)}
+}
+
+snd.onclick=send;
+inp.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+if(!chats.length)newChat(true);else{cid=chats[0].id;rList();rMsg(true)}
+})();
+</script>
+</body>
+</html>
